@@ -39,3 +39,4 @@ jobs:
         with:
           name: Sandeep-FarmBook-APK
           path: project/SandeepFarmBookAndroid/app/build/outputs/apk/debug/app-debug.apk
+# Trigger APK build
