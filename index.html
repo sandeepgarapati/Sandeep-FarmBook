@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sandeep FarmBook – Rebuilt</title>
+<style>
+:root{--green:#176b45;--pale:#edf7f0;--ink:#17251d;--muted:#64736a;--line:#dce7df;--bg:#f5f8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}header{background:var(--green);color:white;padding:20px 16px}header h1{margin:0;font-size:23px}header p{margin:4px 0 0;opacity:.9;font-size:14px}main{max-width:900px;margin:16px auto;padding:0 12px 36px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.card span{color:var(--muted);font-size:12px}.card strong{display:block;font-size:20px;margin-top:4px;overflow-wrap:anywhere}.panel{margin-bottom:13px}.panel h2{font-size:18px;margin:0 0 12px}
+button{border:0;border-radius:10px;padding:12px 15px;background:var(--green);color:white;font:600 15px system-ui;cursor:pointer;min-height:44px}button.secondary{background:var(--pale);color:var(--green);border:1px solid #c9e1d1}button.danger{background:#fff0ef;color:#a52d25;border:1px solid #f1cfcc}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}input,select{width:100%;min-width:0;padding:12px;border:1px solid #cbd8ce;border-radius:9px;font:16px system-ui;background:#fff;color:var(--ink)}.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.tenant-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tenant{display:block;text-align:left;background:#fff;color:var(--ink);border:1px solid var(--line);padding:13px;border-radius:12px;min-width:0}.tenant strong{display:block;font-size:16px;overflow-wrap:anywhere}.tenant small{display:block;color:var(--muted);font-weight:400;margin-top:4px;line-height:1.4}.pill{display:inline-block;background:var(--pale);color:var(--green);padding:4px 8px;border-radius:20px;font-size:12px;margin-top:7px}.empty{color:var(--muted);padding:14px 0}.back{background:transparent;color:var(--green);padding:4px 0;min-height:36px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}.box h3{font-size:16px;margin:0 0 10px}.history-tenant{margin:10px 0;padding:12px}.history-year{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.history-year-info{display:flex;flex-direction:column;gap:3px}.history-year-info strong{font-size:16px}.history-year-info span{font-size:14px;color:var(--muted)}.history-pdf{white-space:nowrap;min-width:82px}.land-row{border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0}.rowline{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.modal{position:fixed;inset:0;background:#10201899;display:none;align-items:center;justify-content:center;padding:14px;z-index:10}.modal.show{display:flex}.modalbox{background:white;border-radius:16px;padding:18px;width:min(100%,440px);max-height:90%;overflow:auto}.modalbox h2{margin:0 0 8px}.bigmoney{font-size:28px;font-weight:750;color:var(--green);margin:10px 0}.hidden{display:none!important}.tablewrap{overflow-x:auto}
+@media(max-width:560px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:10px}.card strong{font-size:16px}.tenant-list,.grid{grid-template-columns:1fr}header h1{font-size:21px}.panel{padding:12px}}
+@media print{header{background:white;color:#111;border-bottom:2px solid var(--green)}button,.actions,#tenantFormPanel,#yearFormPanel,.no-print{display:none!important}body{background:white}main{margin:0;padding:8px}.panel,.card{break-inside:avoid}}
+
+/* Modern My Farm Ledger interface */
+:root{
+ --green:#08764f;--green-dark:#075b3e;--pale:#e9f6ef;--ink:#172b23;
+ --muted:#718078;--line:#e2ebe5;--bg:#f3f7f4;--white:#fff;
+ --shadow:0 8px 24px rgba(22,65,44,.07);--radius:20px;
+}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#edf6f0 0,#f5f8f6 250px,#f5f8f6 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.01em}
+header{position:relative;overflow:hidden;background:linear-gradient(125deg,#075d3e 0%,#078052 58%,#159363 100%);padding:25px 18px 28px;border-radius:0 0 28px 28px;box-shadow:0 10px 28px rgba(5,91,62,.18)}
+header:after{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-62px;top:-105px;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 50px rgba(255,255,255,.025)}
+header h1{position:relative;z-index:1;font-size:25px;font-weight:800;letter-spacing:-.7px}
+header p{position:relative;z-index:1;max-width:360px;font-size:13px;line-height:1.5;opacity:.88;margin-top:7px}
+main{max-width:900px;margin:18px auto;padding:0 14px 42px}
+.cards{gap:10px;margin:0 0 16px}
+.card,.panel{background:var(--white);border:1px solid rgba(218,231,222,.9);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card{padding:15px 13px;min-height:94px}
+.card span{font-size:11px;line-height:1.35;font-weight:600;color:var(--muted);letter-spacing:.01em}
+.card strong{font-size:clamp(15px,4vw,21px);font-weight:800;letter-spacing:-.6px;margin-top:8px;color:var(--ink)}
+.panel{padding:18px;margin-bottom:15px}
+.panel h2{font-size:19px;font-weight:800;letter-spacing:-.4px;margin:0 0 13px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:5px}
+.section-heading h2{margin:3px 0 0}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.25px;color:#16835a}
+.section-icon{width:38px;height:38px;border-radius:13px;background:var(--pale);color:var(--green);display:grid;place-items:center;font-size:20px;font-weight:800}
+button{border:0;border-radius:13px;padding:12px 17px;background:linear-gradient(135deg,#08764f,#09915f);color:white;font:700 14px system-ui;cursor:pointer;min-height:46px;box-shadow:0 4px 10px rgba(8,118,79,.13);transition:transform .15s ease,box-shadow .15s ease}
+button:active{transform:scale(.98)}
+button.secondary{background:#edf7f1;color:var(--green-dark);border:1px solid #d4e9dc;box-shadow:none}
+button.danger{background:#fff3f1;color:#b43b32;border:1px solid #f4d9d5;box-shadow:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.grid{gap:13px}
+label{font-size:12px;font-weight:700;color:#64746b;margin:0 0 7px}
+input,select{padding:13px 14px;border:1px solid #dce7e0;border-radius:12px;font:15px system-ui;background:#fbfdfb;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{border-color:#43a77b;box-shadow:0 0 0 3px rgba(8,118,79,.1)}
+.hint{font-size:12px;color:var(--muted);line-height:1.55}
+.tenant-list{gap:10px}
+.tenant{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px rgba(22,65,44,.035)}
+.tenant strong{font-size:16px;font-weight:800}
+.tenant small{font-size:12px;line-height:1.55;color:var(--muted)}
+.pill{background:#eaf6ef;color:#08764f;font-weight:700;padding:5px 10px}
+.empty{background:#f8fbf9;border:1px dashed #d8e5dc;border-radius:14px;padding:18px;text-align:center;color:var(--muted);font-size:13px}
+.back{color:var(--green);font-weight:700}
+.box,.land-row{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fcfefc}
+.box h3{font-size:15px;font-weight:800}
+.rowline{align-items:center;border-color:#e8eee9;padding:11px 0}
+.modalbox{border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.bigmoney{font-size:30px}
+.year-history-panel{padding:18px}
+.year-history-list{padding-top:6px}
+.history-tenant{margin:12px 0 0;padding:14px;border-radius:16px;background:#fbfdfb;box-shadow:none}
+.history-tenant h3{font-size:15px;font-weight:800;margin:0 0 3px}
+.history-year{padding:12px 0;border-top:1px solid #e9efeb}
+.history-year-info strong{font-size:16px;font-weight:800}
+.history-year-info span{font-size:13px;font-weight:650;color:#64746b}
+.history-pdf{min-width:76px;min-height:40px;padding:9px 13px;border-radius:11px;font-size:13px}
+#homeView>.panel:first-child>div:first-child{margin-bottom:4px}
+#homeView>.panel:first-child .hint{margin:6px 0 14px}
+#tenantView .panel:first-child h2{font-size:22px}
+#tenantView .panel:first-child{padding-top:15px}
+#tenantView .panel:nth-child(2){background:linear-gradient(180deg,#fff,#fbfefc)}
+#yearFormPanel .card{box-shadow:none;background:#f5faf6}
+@media(min-width:650px){
+ header{padding:30px max(22px,calc((100% - 860px)/2)) 34px}
+ main{padding-left:20px;padding-right:20px;margin-top:22px}
+ .cards{gap:14px}
+ .card{padding:18px 20px;min-height:105px}
+ .panel{padding:22px}
+ .tenant-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .card{padding:11px 9px;min-height:88px;border-radius:16px}
+ .card span{font-size:10px}
+ .card strong{font-size:clamp(13px,3.8vw,17px);margin-top:7px}
+ header{padding:23px 17px 26px;border-radius:0 0 24px 24px}
+ header h1{font-size:23px}
+ main{padding:0 11px 32px;margin-top:14px}
+ .panel{padding:15px;border-radius:18px;margin-bottom:12px}
+ .panel h2{font-size:18px}
+ .tenant-list,.grid{grid-template-columns:1fr}
+ .history-year{gap:8px}
+ .history-pdf{min-width:70px}
+ button{font-size:13px}
+}
+@media print{
+ body{background:white}
+ header{background:white;color:#111;box-shadow:none;border-radius:0}
+ .card,.panel{box-shadow:none}
+}
+
+
+/* Sandeep FarmBook identity and crop illustrations */
+header{background:linear-gradient(125deg,#064f37 0%,#087b50 58%,#22a06b 100%)}
+header h1{font-size:26px;letter-spacing:-.8px}
+header p{font-weight:500;letter-spacing:.1px}
+.crop-art{display:flex;align-items:center;gap:12px;min-height:82px;padding:10px 13px;margin:0 0 13px;border-radius:16px;overflow:hidden;position:relative}
+.crop-art:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-28px;top:-54px;background:rgba(255,255,255,.24)}
+.crop-art-emoji{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:rgba(255,255,255,.72);font-size:32px;box-shadow:0 3px 10px rgba(27,75,45,.07);z-index:1}
+.crop-art strong,.crop-art small{display:block;position:relative;z-index:1}
+.crop-art strong{font-size:14px;color:#183b29;font-weight:800}
+.crop-art small{font-size:11px;color:#55715e;margin-top:3px}
+.paddy-art{background:linear-gradient(110deg,#e4f3d8,#c9e7b5 55%,#f2e7a8)}
+.palm-art{background:linear-gradient(110deg,#d9f0e4,#b7e0c7 58%,#e6f1c8)}
+.other-art{background:linear-gradient(110deg,#e6f0e7,#d6e8d9 60%,#f1ecd2)}
+.grain-celebration{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1000}
+.grain-celebration span{position:absolute;top:-35px;opacity:0;animation:grain-rain 2s ease-in forwards;filter:drop-shadow(0 2px 2px rgba(70,80,20,.15))}
+@keyframes grain-rain{0%{transform:translate3d(0,-20px,0) rotate(0deg);opacity:0}12%{opacity:1}80%{opacity:1}100%{transform:translate3d(25px,105vh,0) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.grain-celebration{display:none}}
+
+
+/* FINAL POLISH — Sandeep FarmBook */
+:root{--green:#08764f;--green-dark:#064f37;--pale:#eaf6ef;--ink:#183127;--muted:#6e8076;--line:#e2ece5;--bg:#f3f8f4}
+body{background:#f3f7f4}
+header{padding:27px 18px 30px;background:linear-gradient(125deg,#064f37 0%,#08784e 55%,#20a16b 100%);border-radius:0 0 30px 30px;box-shadow:0 12px 30px rgba(6,79,55,.2)}
+header h1{display:flex;align-items:center;gap:9px;font-size:26px;font-weight:850;letter-spacing:-.8px}
+.brand-mark{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#ffffff20;font-size:25px}
+header p{font-size:13px;letter-spacing:.15px;margin:8px 0 0 51px;color:#e7f5ec}
+main{margin-top:20px}
+.card,.panel{border:1px solid #e3ece5;box-shadow:0 7px 22px rgba(26,67,45,.055);border-radius:20px}
+.card{background:linear-gradient(150deg,#fff,#f9fcfa);padding:15px 13px}
+.card span{font-weight:700;font-size:11px;letter-spacing:.1px}
+.card strong{font-size:clamp(14px,4vw,21px);font-weight:850;color:#143b2a}
+.panel{padding:18px}
+.panel h2{font-size:19px;font-weight:850;letter-spacing:-.45px}
+button{border-radius:13px;font-weight:750}
+input,select{border-radius:12px;border-color:#d9e6dd;background:#fcfefc}
+.tenant-list{gap:11px}
+.tenant{position:relative;overflow:hidden;padding:15px;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#fbfefc 100%);box-shadow:0 4px 13px rgba(22,65,44,.045);border-color:#e5eee7}
+.tenant:before{content:"";position:absolute;width:100px;height:100px;right:-48px;bottom:-52px;border-radius:50%;background:#eaf6ef}
+.tenant-top{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.tenant-top strong{font-size:16px;font-weight:850}
+.tenant-arrow{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#edf7f0;color:#08764f;font-size:17px}
+.tenant small{margin-top:5px;position:relative;z-index:1}
+.tenant-crops{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;position:relative;z-index:1}
+.crop-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border-radius:9px;font-size:11px;font-weight:750}
+.paddy-chip{background:#f4f0d9;color:#6e641e}
+.palm-chip{background:#e3f3e9;color:#176344}
+.other-chip{background:#edf0e7;color:#536344}
+.tenant .pill{position:relative;z-index:1;margin-top:11px}
+.crop-art{min-height:92px;padding:12px 14px;border-radius:17px}
+.crop-art-emoji{font-size:34px;width:58px;height:58px;border-radius:17px}
+.paddy-art{background:linear-gradient(110deg,#e9f4d9,#d5e9ae 55%,#f4e7a5)}
+.palm-art{background:linear-gradient(110deg,#d9f0e4,#b8e2ca 58%,#e5f0c5)}
+.other-art{background:linear-gradient(110deg,#e8f1e7,#d5e7d8 60%,#f1ecd5)}
+.profile-land{display:flex;align-items:center;gap:12px;padding:12px;margin:9px 0;border:1px solid #e4ece5;border-radius:15px}
+.profile-land-icon{width:45px;height:45px;display:grid;place-items:center;border-radius:14px;background:#fff;font-size:25px}
+.profile-land strong,.profile-land small{display:block}
+.profile-land strong{font-size:14px;font-weight:800}
+.profile-land small{font-size:12px;color:var(--muted);margin-top:3px}
+.profile-paddy{background:#f8f8ed}.profile-palm{background:#f0f8f3}.profile-other{background:#f5f7f1}
+.year-history-panel{background:linear-gradient(160deg,#fff,#fbfefc)}
+.history-tenant{background:#fbfdfb;border:1px solid #e7eee8;border-radius:15px}
+.history-year{padding:12px 2px}
+.history-pdf{min-height:39px;border-radius:11px}
+.cropbox{background:#fbfdfb;border:1px solid #e6eee8;border-radius:17px;padding:14px;margin:12px 0}
+.land-row{border-radius:16px;background:#fff}
+.farm-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);opacity:0;z-index:1100;background:#123d2b;color:white;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px #0003;font-size:13px;font-weight:750;max-width:calc(100% - 30px);text-align:center;transition:all .25s ease}
+.farm-toast.visible{opacity:1;transform:translate(-50%,0)}
+.grain-celebration span{filter:drop-shadow(0 2px 3px rgba(80,80,20,.2))}
+@media(max-width:560px){
+ header{padding:22px 16px 25px;border-radius:0 0 25px 25px}
+ header h1{font-size:23px}
+ main{margin-top:14px;padding-left:11px;padding-right:11px}
+ .cards{gap:7px}
+ .card{padding:11px 8px;min-height:88px;border-radius:16px}
+ .card span{font-size:10px}
+ .card strong{font-size:clamp(13px,3.7vw,17px)}
+ .panel{padding:15px;border-radius:18px}
+ .tenant-list{grid-template-columns:1fr}
+ .tenant{padding:14px}
+}
+
+
+.report-tools{padding:14px;margin:12px 0 8px;background:#f7fbf8;border:1px solid #e3eee6;border-radius:16px}
+.report-tools .grid{gap:10px}
+.fruit-celebration{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1000}
+.fruit-celebration span{position:absolute;top:-38px;opacity:0;filter:drop-shadow(0 3px 3px rgba(60,70,20,.2));animation:fruit-fall 2.3s ease-in forwards}
+@keyframes fruit-fall{0%{transform:translateY(-20px) rotate(0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateY(108vh) rotate(430deg);opacity:0}}
+#fixedModal .modalbox{border:1px solid #e0ece3}
+@media(max-width:560px){.report-tools{padding:12px}.report-tools .grid{grid-template-columns:1fr}}
+
+.year-swipe-track{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 14px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.year-swipe-track>.cropbox{flex:0 0 min(88%,560px);min-width:0;scroll-snap-align:start;margin:0}
+.swipe-hint{margin:-4px 0 10px;color:#718078;font-size:13px}
+.crop-compact{align-items:center;padding:13px 0}
+.crop-compact>span{display:flex;flex-direction:column;gap:4px}
+.crop-compact .crop-bags{font-size:17px;color:var(--green-dark)}
+
+
+.required-star{color:#c0392b;font-style:normal;font-weight:800;margin-left:2px}
+.history-tenant{padding:0;overflow:hidden}
+.history-summary,.history-year-summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:16px}
+.history-summary::-webkit-details-marker,.history-year-summary::-webkit-details-marker{display:none}
+.history-summary strong{font-size:17px}
+.history-chevron{font-size:22px;color:var(--green);transition:transform .2s}
+details[open]>.history-summary .history-chevron,details[open]>.history-year-summary .history-chevron{transform:rotate(180deg)}
+.history-years-list{padding:0 12px 12px}
+.history-year{border:1px solid var(--line);border-radius:13px;margin:8px 0;overflow:hidden;background:#fbfdfb}
+.history-year-summary{padding:13px 14px}
+.history-year-summary>span:first-child{display:flex;flex-direction:column;gap:3px}
+.history-year-summary small{color:var(--muted);font-size:12px}
+.history-year-actions{padding:0 14px 13px}
+.history-pdf{width:100%}
+
+
+/* Year records: compact closed-by-default accordion */
+.year-records-toggle>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer}
+.year-records-toggle>summary::-webkit-details-marker{display:none}
+.year-records-title{display:flex;flex-direction:column;gap:5px}
+.year-records-title>strong{font-size:clamp(21px,5vw,27px);color:var(--ink,#183b2c)}
+.year-records-title>small{font-size:13px;color:var(--muted,#718078);font-weight:400;line-height:1.4}
+.toggle-orb{width:48px;height:48px;flex:0 0 48px;border-radius:17px;background:#e9f5ef;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #d9ebe1;transition:transform .25s,background .25s}
+.toggle-mark{width:12px;height:12px;border-right:2.5px solid #087b55;border-bottom:2.5px solid #087b55;transform:rotate(45deg) translate(-2px,-2px);transition:transform .25s}
+.year-records-toggle[open] .toggle-orb{background:#087b55}
+.year-records-toggle[open] .toggle-mark{border-color:#fff;transform:rotate(225deg) translate(-2px,-2px)}
+.year-records-content{padding-top:18px}
+.year-history-panel{padding:22px}
+.year-records-toggle[open] .year-records-content{animation:records-reveal .24s ease-out}
+@keyframes records-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+/* Premium swipe deck: active card forward, next card visibly peeking */
+.year-swipe-track{display:flex;gap:13px;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:12px 18px 20px 3px;scrollbar-width:none;-webkit-overflow-scrolling:touch;perspective:900px}
+.year-swipe-track::-webkit-scrollbar{display:none}
+.year-swipe-track>.cropbox{box-sizing:border-box;flex:0 0 84%;min-width:0;scroll-snap-align:start;margin:0;position:relative;transform:scale(.955) rotateY(-2deg);transform-origin:center center;opacity:.82;transition:transform .28s ease,opacity .28s ease,box-shadow .28s ease;box-shadow:0 8px 20px rgba(25,70,48,.07);border:1px solid #dcebe2;border-radius:24px}
+.year-swipe-track>.cropbox.is-active{transform:scale(1) rotateY(0);opacity:1;box-shadow:0 15px 32px rgba(25,70,48,.13);z-index:2}
+.year-swipe-track>.cropbox:not(.is-active){background:linear-gradient(145deg,#fff,#f5faf6)}
+.swipe-hint{display:flex;align-items:center;gap:8px;margin:-4px 0 5px;color:#718078;font-size:12px}
+.swipe-hint:before{content:"";width:22px;height:1px;background:#8ab9a0}
+.swipe-hint:after{content:"";width:22px;height:1px;background:#8ab9a0}
+.history-chevron{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:12px;background:#eaf5ef;position:relative;flex:0 0 32px;transition:transform .2s,background .2s}
+.history-chevron:before{content:"";width:8px;height:8px;border-right:2px solid #087b55;border-bottom:2px solid #087b55;transform:rotate(45deg) translate(-1px,-1px)}
+details[open]>.history-summary .history-chevron,details[open]>.history-year-summary .history-chevron{transform:rotate(180deg);background:#d9eee3}
+@media(max-width:560px){.year-history-panel{padding:19px}.year-swipe-track>.cropbox{flex-basis:86%}}
+
+
+.amount-privacy-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px;padding:0 3px}
+.amount-privacy-bar>span{display:flex;align-items:center;gap:8px;color:#68796f;font-size:12px;font-weight:750;letter-spacing:.2px}
+.privacy-dot{width:8px;height:8px;border-radius:50%;background:#28a36d;box-shadow:0 0 0 4px #e0f2e7}
+.privacy-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 13px;border-radius:13px;background:#e9f5ee;color:#086c49;border:1px solid #d5e9dc;box-shadow:none;font-size:12px;font-weight:800}
+.privacy-toggle[aria-pressed="true"]{background:#075b3e;color:#fff;border-color:#075b3e}
+.privacy-eye{font-size:16px;line-height:1}
+.money-value{display:inline-block;transition:filter .2s ease}
+body.amount-hidden .money-value,
+body.amount-hidden #allValue,
+body.amount-hidden #allReceived,
+body.amount-hidden #allPending,
+body.amount-hidden #combinedValue,
+body.amount-hidden #combinedBreakdown,
+body.amount-hidden #confirmTotal,
+body.amount-hidden #confirmReceived,
+body.amount-hidden #confirmPending{filter:blur(8px);user-select:none}
+body.amount-hidden .amount-privacy-bar .privacy-dot{background:#d69a36;box-shadow:0 0 0 4px #fbf0dc}
+@media print{body.amount-hidden .money-value,body.amount-hidden #allValue,body.amount-hidden #allReceived,body.amount-hidden #allPending{filter:none}}
+
+
+/* Compact, refined actions inside swipeable yearly cards */
+.year-swipe-track .cropbox .actions{margin-top:9px;gap:7px;align-items:center}
+.year-swipe-track .cropbox .actions button{min-height:36px;padding:8px 12px;border-radius:11px;font-size:12px;font-weight:750;letter-spacing:0;box-shadow:none;line-height:1.2}
+.year-swipe-track .cropbox .actions button.secondary{background:#edf7f1;border:1px solid #d5e9dc;color:#086447}
+.year-swipe-track .cropbox .actions button.danger{background:#fff5f3;border:1px solid #f0d9d5;color:#a9443b}
+.year-swipe-track .cropbox .crop-compact{padding:10px 0}
+.year-swipe-track .cropbox .box{padding:12px 13px;margin:10px 0;border-radius:15px}
+.year-swipe-track .cropbox .box h3{font-size:14px;margin-bottom:7px}
+.year-swipe-track .cropbox>.actions{margin-top:12px}
+.year-swipe-track .cropbox>.actions button{min-height:38px;padding:9px 13px;font-size:12px}
+@media(max-width:560px){
+ .year-swipe-track .cropbox .actions button{min-height:34px;padding:7px 10px;font-size:11px;border-radius:10px}
+ .year-swipe-track .cropbox .box{padding:11px;margin:9px 0}
+}
+
+</style></head><body>
+<header><h1><span class="brand-mark">🌾</span> Sandeep FarmBook</h1><p>Your land. Your records. Your income.</p></header><main>
+<div class="amount-privacy-bar"><span><span class="privacy-dot"></span> Amount privacy</span><button type="button" id="amountVisibilityToggle" class="privacy-toggle" aria-pressed="false"><span class="privacy-eye" aria-hidden="true">◉</span><span id="amountVisibilityLabel">Hide amounts</span></button></div>
+<section class="cards"><div class="card"><span>Total lease value</span><strong id="allValue">₹0</strong></div><div class="card"><span>Money received</span><strong id="allReceived">₹0</strong></div><div class="card"><span>Still to receive</span><strong id="allPending">₹0</strong></div></section>
+<section id="homeView"><section class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0">My tenants</h2><button id="showAddTenant" type="button">＋ Add details</button></div><p class="hint">Select a tenant to enter or review yearly lease details.</p><div id="tenantList" class="tenant-list"></div><div id="tenantEmpty" class="empty">No tenants added yet. Tap “Add details” to save your first tenant.</div></section>
+<section class="panel year-history-panel"><details class="year-records-toggle"><summary><span class="year-records-title"><span class="eyebrow">YEARLY OVERVIEW</span><strong>Year-wise records</strong><small>Open when you want to view records or download reports</small></span><span class="toggle-orb" aria-hidden="true"><span class="toggle-mark"></span></span></summary><div class="year-records-content"><div class="report-tools">
+ <div class="grid">
+  <div><label>Tenant</label><select id="reportTenant"></select></div>
+  <div><label>Report type</label><select id="tenantPdfScope"><option value="single">Selected year</option><option value="last5">Last 5 years</option><option value="range">Custom year range</option><option value="months">Custom month range</option></select></div>
+  <div id="tenantPdfSingleWrap"><label>Select year</label><select id="tenantPdfYear"></select></div>
+  <div id="tenantPdfFromWrap" class="hidden"><label>From year</label><select id="tenantPdfFrom"></select></div>
+  <div id="tenantPdfToWrap" class="hidden"><label>To year</label><select id="tenantPdfTo"></select></div>
+  <div id="reportMonthFromWrap" class="hidden"><label>From month</label><select id="reportMonthFrom"></select></div>
+  <div id="reportMonthToWrap" class="hidden"><label>To month</label><select id="reportMonthTo"></select></div>
+  <div id="reportMonthYearWrap" class="hidden"><label>Year</label><select id="reportMonthYear"></select></div>
+ </div>
+ <div class="actions"><button type="button" id="tenantPdfBtn">↓ Download PDF report</button></div>
+ <p class="hint">Download a single year, the latest five years, a custom year range, or payments received within selected months.</p>
+</div>
+<div id="yearHistory" class="year-history-list"></div></div></details></section>
+<details class="panel"><summary style="font-weight:700;cursor:pointer">Backup and reports</summary><p class="hint">Download a backup regularly. PDF opens your phone's print / Save as PDF option.</p><div class="actions"><button type="button" class="secondary" id="pdfBtn">Download / Print PDF</button><button type="button" class="secondary" id="exportBtn">Download backup</button><button type="button" class="secondary" id="importBtn">Restore backup</button><input id="importFile" type="file" accept="application/json" hidden></div></details></section>
+<section id="tenantFormPanel" class="panel hidden"><button type="button" class="back" data-back>← Back to tenants</button><h2 id="tenantFormHeading">Add tenant details</h2><form id="tenantForm"><div class="grid">
+<div><label>Tenant name <em class="required-star">*</em></label><input id="tName" required placeholder="Tenant name"></div><div><label>Farm / land name <em class="required-star">*</em></label><input id="tLand" required placeholder="Farm or land name"></div><div><label>Village <em class="required-star">*</em></label><input id="tVillage" required placeholder="Village name"></div><div><label>State (optional)</label><input id="tState" placeholder="State"></div><div><label>District (optional)</label><input id="tDistrict" placeholder="District"></div><div><label>Survey number (optional)</label><input id="tSurvey" placeholder="Survey number"></div></div>
+<h3 style="margin:18px 0 6px">Land / crop details</h3><p class="hint">Add each type of land separately. Choose how you receive the lease for each one.</p><div id="landRows"></div><div class="actions"><button type="button" class="secondary" id="addLandBtn">＋ Add another land / crop</button></div><div class="actions"><button type="submit">Save tenant</button><button type="button" class="secondary" data-back>Cancel</button></div></form></section>
+<section id="tenantView" class="hidden"><section class="panel"><button type="button" class="back" data-back>← Back to tenants</button><h2 id="tenantTitle">Tenant</h2><div id="tenantSubtitle" class="hint"></div><div id="tenantLandSummary"></div><div class="actions"><button type="button" id="addYearBtn">＋ Enter year details</button><button type="button" class="secondary" id="editTenantBtn">Edit tenant</button></div></section><section class="panel"><h2>Saved year details</h2><p class="hint swipe-hint">Swipe left or right to view another year →</p><div id="tenantYears" class="year-swipe-track"></div></section></section>
+<section id="yearFormPanel" class="panel hidden"><button type="button" class="back" id="cancelYear">← Back to tenant</button><h2 id="yearFormTitle">Enter year details</h2><form id="yearForm"><div class="grid"><div><label>Year</label><select id="entryYear" required></select></div></div><p class="hint">Enter only the information required for each land type. Bag prices can be added later when the crop is received.</p><div id="yearLandForms"></div><div class="card"><span>Combined lease value (priced crops + fixed leases)</span><strong id="combinedValue">₹0</strong><div class="hint" id="combinedBreakdown"></div></div><div class="actions"><button type="submit">Review and save year</button><button type="button" class="secondary" id="cancelYear2">Cancel</button></div></form></section>
+</main>
+<div class="modal" id="confirmModal" role="dialog" aria-modal="true"><div class="modalbox"><h2>Review yearly details</h2><p class="hint">Please check the combined amounts before saving.</p><div id="confirmDetails"></div><div class="bigmoney" id="confirmTotal">₹0</div><div class="rowline"><span>Money received</span><strong id="confirmReceived">₹0</strong></div><div class="rowline"><span>Still to receive</span><strong id="confirmPending">₹0</strong></div><div class="actions"><button type="button" id="confirmSave">Confirm & save</button><button type="button" class="secondary" id="closeConfirm">Go back</button></div></div></div>
+<div class="modal" id="settleModal" role="dialog" aria-modal="true"><div class="modalbox"><h2 id="settleTitle">Crop received</h2><p class="hint" id="settleHint"></p><div class="grid"><div><label>Selling price per bag (₹)</label><input id="settlePrice" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Calculated crop amount</label><input id="settleValue" readonly></div><div><label>Amount received (₹)</label><input id="settleReceived" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label>Payment month</label><select id="settleMonth" class="monthSelect"></select></div><div><label>Received via</label><select id="settleMode"><option>Cash</option><option>PhonePe</option></select></div></div><p class="hint">The app calculates the total using bags per acre × land acres × price per bag. You can edit the amount received if you received only part of it.</p><div class="actions"><button type="button" id="saveSettlement">Save payment</button><button type="button" class="secondary" id="cancelSettlement">Cancel</button></div></div></div>
+<div class="modal" id="fixedModal" role="dialog" aria-modal="true" aria-labelledby="fixedTitle">
+ <div class="modalbox">
+  <h2 id="fixedTitle">Update fixed lease payment</h2>
+  <p class="hint" id="fixedHint"></p>
+  <div class="grid">
+   <div><label>Agreed yearly amount (₹)</label><input id="fixedAmount" type="number" min="0" step="0.01" inputmode="decimal"></div>
+   <div><label>Amount received (₹)</label><input id="fixedReceived" type="number" min="0" step="0.01" inputmode="decimal"></div>
+   <div><label>Payment month</label><select id="fixedMonth"></select></div>
+   <div><label>Received via</label><select id="fixedMode"><option>Cash</option><option>PhonePe</option></select></div>
+  </div>
+  <p class="hint">Enter the agreed yearly lease and the amount received so far. The received amount cannot exceed the agreed amount.</p>
+  <div class="actions"><button type="button" id="saveFixed">Save payment</button><button type="button" class="secondary" id="cancelFixed">Cancel</button></div>
+ </div>
+</div>
+<script>
+const KEY='farmLeaseLedger_v1', $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}), amountHtml=n=>`<span class="money-value">${money(n)}</span>`, esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), uid=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+
+function setAmountVisibility(hidden){
+ document.body.classList.toggle('amount-hidden',hidden);
+ const btn=$('amountVisibilityToggle'),label=$('amountVisibilityLabel');
+ if(btn){btn.setAttribute('aria-pressed',String(hidden));btn.setAttribute('aria-label',hidden?'Show amounts':'Hide amounts')}
+ if(label)label.textContent=hidden?'Show amounts':'Hide amounts';
+ const icon=document.querySelector('.privacy-eye');if(icon)icon.textContent=hidden?'◌':'◉';
+ try{localStorage.setItem('farmBook_amounts_hidden',hidden?'1':'0')}catch(e){}
+}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const monthOpts=selected=>'<option value="">Select month</option>'+MONTHS.map((m,i)=>`<option value="${i+1}" ${String(selected)===String(i+1)?'selected':''}>${m}</option>`).join('');
+const monthName=m=>m?MONTHS[Number(m)-1]||'':'Not set';
+let data={tenants:[],years:[]},currentTenantId=null,pendingYear=null,editingTenantId=null,settleTarget=null,fixedTarget=null,landRowCounter=0;
+function normalize(){
+ let raw={};try{raw=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+ if(Array.isArray(raw.tenants)&&Array.isArray(raw.years)&&raw.tenants.every(t=>Array.isArray(t.lands))){data=raw;return}
+ data={tenants:[],years:[]};
+ const oldTenants=Array.isArray(raw.tenants)?raw.tenants:[];
+ const oldYears=Array.isArray(raw.years)?raw.years:[];
+ const map={};
+ oldTenants.forEach(t=>{
+  let lands=[];
+  if(t.leaseType==='mixed'){
+   lands=[{id:uid(),name:'Paddy',type:'Paddy',acres:Number(t.paddyAcres)||0,method:'bags'},{id:uid(),name:'Palm oil',type:'Palm oil',acres:Number(t.fixedAcres)||0,method:'fixed'}].filter(x=>x.acres>0);
+  }else{
+   lands=[{id:uid(),name:t.leaseType==='fixed'?'Land':'Paddy',type:t.leaseType==='fixed'?'Other':'Paddy',acres:Number(t.acres)||0,method:t.leaseType==='fixed'?'fixed':'bags'}];
+  }
+  const nt={...t,lands};delete nt.leaseType;delete nt.paddyAcres;delete nt.fixedAcres;map[t.id]=nt;data.tenants.push(nt);
+ });
+ oldYears.forEach(y=>{
+  const tenant=map[y.tenantId];if(!tenant)return;
+  let entries=[];
+  if(y.leaseType==='mixed'){
+   const paddy=tenant.lands.find(l=>l.method==='bags'),fixed=tenant.lands.find(l=>l.method==='fixed');
+   if(paddy)entries.push({landId:paddy.id,crops:(y.crops||[]).map(c=>({...c,price:Number(c.price)>0?Number(c.price):null})),fixed:null});
+   if(fixed)entries.push({landId:fixed.id,fixed:y.fixed||{amount:0,received:0,date:'',mode:'Cash'}});
+  }else if(y.leaseType==='fixed'||y.fixed){
+   const l=tenant.lands[0];if(l)entries.push({landId:l.id,fixed:y.fixed||{amount:0,received:0,date:'',mode:'Cash'}});
+  }else{
+   const l=tenant.lands[0];if(l)entries.push({landId:l.id,crops:(y.crops||[]).map(c=>({...c,price:Number(c.price)>0?Number(c.price):null}))});
+  }
+  data.years.push({id:y.id,tenantId:y.tenantId,year:y.year,entries});
+ });
+ if(!oldTenants.length&&Array.isArray(raw.leases)){
+  const tenantMap={};
+  raw.leases.forEach(l=>{
+   const key=[l.person,l.land,l.village].join('|');let t=tenantMap[key];
+   if(!t){t={id:uid(),name:l.person||'Tenant',land:l.land||'',village:l.village||'',state:l.state||'',district:l.district||'',survey:l.survey||'',lands:[{id:uid(),name:'Paddy',type:'Paddy',acres:Number(l.acres)||0,method:'bags'}]};tenantMap[key]=t;data.tenants.push(t)}
+   const oldC=l.crops||[];data.years.push({id:uid(),tenantId:t.id,year:String(l.leaseYear||new Date().getFullYear()),entries:[{landId:t.lands[0].id,crops:oldC.map(c=>({grown:c.grown!==undefined?!!c.grown:true,bagsPerAcre:Number(c.bagsPerAcre)||Number(c.bags)||0,bags:Number(c.totalBags)||0,expectedMonth:'',price:null,received:0,receivedMonth:'',mode:'Cash'}))}]});
+  });
+ }
+}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));renderHome();if(currentTenantId)renderTenant()}
+function landFor(t,id){return t.lands.find(l=>l.id===id)}
+function cropValue(c){return c.grown&&Number(c.price)>0?Math.max(0,Number(c.bags)||0)*Number(c.price):0}
+function entryTotals(e){if(e.fixed){let v=Number(e.fixed.amount)||0,r=Number(e.fixed.received)||0;return {value:v,received:r}}let value=(e.crops||[]).reduce((s,c)=>s+cropValue(c),0),received=(e.crops||[]).reduce((s,c)=>s+Number(c.received||0),0);return {value,received}}
+function yearTotals(y){let z=(y.entries||[]).reduce((a,e)=>{let q=entryTotals(e);a.value+=q.value;a.received+=q.received;return a},{value:0,received:0});z.pending=z.value-z.received;return z}
+function setView(name){['homeView','tenantFormPanel','tenantView','yearFormPanel'].forEach(id=>$(id).classList.add('hidden'));$(name).classList.remove('hidden');window.scrollTo(0,0)}
+function renderHome(){
+ let tv=0,tr=0;data.years.forEach(y=>{let z=yearTotals(y);tv+=z.value;tr+=z.received});
+ $('allValue').textContent=money(tv);$('allReceived').textContent=money(tr);$('allPending').textContent=money(tv-tr);
+ $('tenantList').innerHTML=data.tenants.map(t=>{let ys=data.years.filter(y=>y.tenantId===t.id),v=0,r=0;ys.forEach(y=>{let z=yearTotals(y);v+=z.value;r+=z.received});let acres=t.lands.reduce((s,l)=>s+Number(l.acres||0),0),icons=t.lands.map(l=>`<span class="crop-chip ${l.type==='Palm oil'?'palm-chip':l.type==='Paddy'?'paddy-chip':'other-chip'}">${l.type==='Palm oil'?'🌴':l.type==='Paddy'?'🌾':'🌱'} ${esc(l.name)}</span>`).join('');return `<button type="button" class="tenant" data-tenant="${esc(t.id)}"><div class="tenant-top"><strong>${esc(t.name)}</strong><span class="tenant-arrow">↗</span></div><small>${esc(t.village||t.land||'Farm tenant')} · ${acres} acres</small><div class="tenant-crops">${icons}</div><span class="pill">${amountHtml(v-r)} pending</span></button>`}).join('');
+ $('tenantEmpty').classList.toggle('hidden',data.tenants.length>0);$('reportTenant').innerHTML=data.tenants.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');if(data.tenants.length){if(!data.tenants.some(t=>t.id===currentTenantId))currentTenantId=data.tenants[0].id;$('reportTenant').value=currentTenantId;setupTenantPdf()}
+ $('yearHistory').innerHTML=data.tenants.map(t=>{let ys=data.years.filter(y=>y.tenantId===t.id).sort((a,b)=>Number(b.year)-Number(a.year));if(!ys.length)return '';return `<details class="box history-tenant"><summary class="history-summary"><strong>${esc(t.name)}</strong><span class="history-chevron" aria-hidden="true"></span></summary><div class="history-years-list">${ys.map(y=>{let z=yearTotals(y);return `<details class="history-year"><summary class="history-year-summary"><span><strong>${esc(y.year)}</strong><small>${amountHtml(z.received)} received · ${amountHtml(z.pending)} pending</small></span><span class="history-chevron" aria-hidden="true"></span></summary><div class="history-year-actions"><button type="button" class="secondary history-pdf" data-history-pdf-tenant="${esc(t.id)}" data-history-pdf-year="${esc(y.year)}">↓ Download PDF</button></div></details>`}).join('')}</div></details>`}).join('')||'<div class="empty">No year records yet.</div>';
+}
+function landRowMarkup(l={}){
+ const id='landrow'+(++landRowCounter), type=l.type||'Paddy';
+ return `<div class="land-row" data-land-row="${id}" data-land-id="${esc(l.id||'')}"><div class="crop-art ${type==='Palm oil'?'palm-art':type==='Paddy'?'paddy-art':'other-art'}"><div class="crop-art-emoji">${type==='Palm oil'?'🌴':type==='Paddy'?'🌾':'🌱'}</div><div><strong>${type==='Palm oil'?'Palm oil grove':type==='Paddy'?'Paddy fields':esc(l.name||'Your crop')}</strong><small>${type==='Palm oil'?'Oil palm plantation':type==='Paddy'?'Golden paddy harvest':'Farm land'}</small></div></div><div class="grid">
+ <div><label>Land / crop type <em class="required-star">*</em></label><select class="landType" required><option ${type==='Paddy'?'selected':''}>Paddy</option><option ${type==='Palm oil'?'selected':''}>Palm oil</option><option ${type==='Other'?'selected':''}>Other</option></select></div>
+ <div class="otherNameWrap ${type==='Other'?'':'hidden'}"><label>Enter crop / land name</label><input class="otherName" value="${esc(l.name&&l.type==='Other'?l.name:'')}" placeholder="e.g. Coconut, Mango, Sugarcane"></div>
+ <div><label>Land acres <em class="required-star">*</em></label><input class="landAcres" type="number" min="0.01" step="0.01" required value="${l.acres??''}" placeholder="Acres"></div>
+ <div><label>How is lease received? <em class="required-star">*</em></label><select class="landMethod" required><option value="bags" ${l.method==='bags'?'selected':''}>Bags / crops (up to 2 crops)</option><option value="fixed" ${l.method==='fixed'?'selected':''}>Fixed money per year</option></select></div>
+ </div><div class="actions"><button type="button" class="danger removeLand">Remove this land</button></div></div>`;
+}
+function addLandRow(l){$('landRows').insertAdjacentHTML('beforeend',landRowMarkup(l))}
+function openTenantForm(id=null){
+ editingTenantId=id;let t=id?data.tenants.find(x=>x.id===id):null;$('tenantForm').reset();$('landRows').innerHTML='';landRowCounter=0;
+ $('tName').value=t?.name||'';$('tLand').value=t?.land||'';$('tVillage').value=t?.village||'';$('tState').value=t?.state||'';$('tDistrict').value=t?.district||'';$('tSurvey').value=t?.survey||'';
+ (t?.lands||[]).forEach(addLandRow);if(!t)addLandRow({type:'Paddy',name:'Paddy',method:'bags'});
+ $('tenantFormHeading').textContent=t?'Edit tenant details':'Add tenant details';setView('tenantFormPanel');
+}
+function readLandRows(){
+ return [...$('landRows').querySelectorAll('[data-land-row]')].map(row=>{
+  let type=row.querySelector('.landType').value,other=row.querySelector('.otherName').value.trim();
+  return {id:row.dataset.landId||uid(),type,name:type==='Other'?(other||'Other'):type,acres:Number(row.querySelector('.landAcres').value),method:row.querySelector('.landMethod').value};
+ });
+}
+function renderTenant(){
+ let t=data.tenants.find(x=>x.id===currentTenantId);if(!t)return setView('homeView');
+ $('tenantTitle').textContent=t.name;$('tenantSubtitle').textContent=[t.land,t.village,t.district,t.state,t.survey?'Survey '+t.survey:''].filter(Boolean).join(' · ');
+ $('tenantLandSummary').innerHTML=t.lands.map(l=>`<div class="profile-land ${l.type==='Palm oil'?'profile-palm':l.type==='Paddy'?'profile-paddy':'profile-other'}"><span class="profile-land-icon">${l.type==='Palm oil'?'🌴':l.type==='Paddy'?'🌾':'🌱'}</span><span><strong>${esc(l.name)}</strong><small>${l.acres} acres · ${l.method==='bags'?'Bags / crops':'Fixed yearly payment'}</small></span></div>`).join('');
+ const ys=data.years.filter(y=>y.tenantId===t.id).sort((a,b)=>String(b.year).localeCompare(String(a.year)));
+ $('tenantYears').innerHTML=ys.map(y=>{let z=yearTotals(y),blocks=(y.entries||[]).map(e=>{let l=landFor(t,e.landId)||{name:'Land'};if(e.fixed)return `<div class="box"><h3>${esc(l.name)} · Fixed yearly lease</h3><div class="rowline"><span>Agreed / received</span><strong>${amountHtml(e.fixed.amount)} / ${amountHtml(e.fixed.received)}</strong></div><div class="hint">Payment month: ${monthName(e.fixed.month)} · ${esc(e.fixed.mode||'Cash')}</div><div class="actions"><button class="secondary" type="button" data-edit-fixed="${esc(y.id)}" data-land-id="${esc(l.id)}">Update fixed payment</button></div></div>`;
+ return `<div class="box"><h3>${esc(l.name)} · ${l.acres} acres</h3>${(e.crops||[]).map((c,i)=>`<div class="rowline crop-compact"><span><small>Crop ${i+1}</small><strong class="crop-bags">${c.grown?`${Number(c.bags)||0} bags`:'No crop'}</strong></span><strong>${c.grown&&Number(c.price)>0?money(cropValue(c)):'—'}</strong></div>${c.grown?`<div class="actions"><button class="secondary" type="button" data-settle="${esc(y.id)}" data-land-id="${esc(l.id)}" data-crop="${i}">${Number(c.price)>0?'Update price / payment':'Enter price & payment'}</button></div>`:''}`).join('')}</div>`;
+ }).join('');
+ return `<div class="cropbox"><div class="rowline"><strong>${esc(y.year)}</strong><span class="pill">${amountHtml(z.pending)} pending</span></div>${blocks}<div class="rowline"><span>Year total · received</span><strong>${amountHtml(z.value)} · ${amountHtml(z.received)}</strong></div><div class="actions"><button class="secondary" type="button" data-edit-year="${esc(y.id)}">Edit year details</button><button class="danger" type="button" data-delete-year="${esc(y.id)}">Delete year</button></div></div>`}).join('')||'<div class="empty">No yearly details saved. Tap “Enter year details”.</div>';
+ setupTenantPdf();
+}
+initSwipeCards();
+
+function setupTenantPdf(){
+ const ys=data.years.filter(y=>y.tenantId===currentTenantId).map(y=>Number(y.year)).filter(Number.isFinite).sort((a,b)=>b-a);const years=ys.length?ys:[new Date().getFullYear()];
+ $('tenantPdfYear').innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');$('tenantPdfFrom').innerHTML=[...years].sort((a,b)=>a-b).map(y=>`<option value="${y}">${y}</option>`).join('');$('tenantPdfTo').innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');
+ $('reportMonthYear').innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join('');
+ $('tenantPdfYear').value=String(years[0]);$('tenantPdfFrom').value=String(Math.min(...years));$('tenantPdfTo').value=String(Math.max(...years));
+ const opts=MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');$('reportMonthFrom').innerHTML=opts;$('reportMonthTo').innerHTML=opts;$('reportMonthFrom').value='1';$('reportMonthTo').value='12';updateTenantPdfFields();
+}
+function updateTenantPdfFields(){let scope=$('tenantPdfScope').value;$('tenantPdfSingleWrap').classList.toggle('hidden',scope!=='single');$('tenantPdfFromWrap').classList.toggle('hidden',scope!=='range');$('tenantPdfToWrap').classList.toggle('hidden',scope!=='range');['reportMonthFromWrap','reportMonthToWrap','reportMonthYearWrap'].forEach(id=>$(id).classList.toggle('hidden',scope!=='months'))}
+function downloadTenantPdf(){
+ const t=data.tenants.find(x=>x.id===currentTenantId);if(!t)return;let scope=$('tenantPdfScope').value,ys=data.years.filter(y=>y.tenantId===t.id).sort((a,b)=>Number(a.year)-Number(b.year));
+ if(scope==='single')ys=ys.filter(y=>String(y.year)===$('tenantPdfYear').value);else if(scope==='months'){const yr=Number($('reportMonthYear').value),fm=Number($('reportMonthFrom').value),tm=Number($('reportMonthTo').value);if(fm>tm){showFarmToast('From month must be before To month');return}ys=ys.filter(y=>Number(y.year)===yr).map(y=>({...y,entries:(y.entries||[]).map(e=>{if(e.fixed){const m=Number(e.fixed.month);return m>=fm&&m<=tm?e:null}return {...e,crops:(e.crops||[]).filter(c=>{const m=Number(c.receivedMonth);return m>=fm&&m<=tm})}}).filter(e=>e&&(e.fixed||(e.crops||[]).length))})).filter(y=>y.entries.length)}else if(scope==='last5'){let years=[...new Set(ys.map(y=>Number(y.year)))].sort((a,b)=>b-a).slice(0,5);ys=ys.filter(y=>years.includes(Number(y.year)))}else{let from=Number($('tenantPdfFrom').value),to=Number($('tenantPdfTo').value);if(from>to){alert('From year cannot be after To year.');return}ys=ys.filter(y=>Number(y.year)>=from&&Number(y.year)<=to)}
+ if(!ys.length){alert('No yearly records found for this report period.');return}
+ const rows=ys.map(y=>{let totals=yearTotals(y),entries=(y.entries||[]).map(e=>{let l=landFor(t,e.landId)||{name:'Land',acres:0};if(e.fixed)return `<tr><td>${esc(l.name)} (Fixed lease)</td><td>${l.acres||0}</td><td>Agreed: ${amountHtml(e.fixed.amount)}<br>Payment: ${monthName(e.fixed.month)} · ${esc(e.fixed.mode||'Cash')}</td><td>${amountHtml(e.fixed.received)}</td><td>${amountHtml((Number(e.fixed.amount)||0)-(Number(e.fixed.received)||0))}</td></tr>`;return (e.crops||[]).map((c,i)=>`<tr><td>${esc(l.name)} – Crop ${i+1}</td><td>${l.acres||0}</td><td>${c.grown?`${c.bagsPerAcre||0} bags/acre × ${l.acres||0} acres = ${c.bags||0} bags<br>Expected: ${monthName(c.expectedMonth)}<br>Price: ${Number(c.price)>0?money(c.price)+'/bag':'Pending'}`:'No crop'}</td><td>${amountHtml(c.received)}</td><td>${amountHtml(c.grown&&Number(c.price)>0?Math.max(0,(Number(c.bags)||0)*Number(c.price)-(Number(c.received)||0)):0)}</td></tr>`).join('')}).join('');
+ return `<section class="year"><h2>Year ${esc(y.year)}</h2><table><thead><tr><th>Land / crop</th><th>Acres</th><th>Lease details</th><th>Received</th><th>Pending</th></tr></thead><tbody>${entries}</tbody></table><div class="totals"><b>Year total:</b> ${amountHtml(totals.value)} &nbsp; <b>Received:</b> ${amountHtml(totals.received)} &nbsp; <b>Pending:</b> ${amountHtml(totals.pending)}</div></section>`}).join('');
+ const total=ys.reduce((a,y)=>{let z=yearTotals(y);a.value+=z.value;a.received+=z.received;return a},{value:0,received:0});const w=window.open('','_blank');if(!w){alert('Please allow pop-ups to create the PDF report.');return}
+ const period=scope==='single'?'Year '+$('tenantPdfYear').value:scope==='last5'?'Latest 5 available years':'Years '+$('tenantPdfFrom').value+'–'+$('tenantPdfTo').value;
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(t.name)} – Sandeep FarmBook Report</title><style>body{font:13px Arial,sans-serif;color:#17251d;margin:28px}h1{color:#176b45;margin-bottom:4px}.sub{color:#59665e;margin-bottom:20px}.year{margin:22px 0;page-break-inside:avoid}h2{font-size:17px;border-bottom:1px solid #b8c9bd;padding-bottom:6px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd8cf;padding:8px;text-align:left;vertical-align:top}th{background:#edf7f0}.totals{text-align:right;margin-top:9px}.grand{padding:12px;background:#edf7f0;margin-top:20px;font-size:15px}@media print{body{margin:15mm}}</style></head><body><h1>Sandeep FarmBook</h1><div class="sub"><b>Tenant:</b> ${esc(t.name)}<br>${esc([t.land,t.village,t.district,t.state,t.survey?'Survey '+t.survey:''].filter(Boolean).join(' · '))}<br><b>Report:</b> ${esc(period)}<br><b>Generated:</b> ${new Date().toLocaleDateString('en-IN')}</div>${rows}<div class="grand"><b>Overall total:</b> ${amountHtml(total.value)} &nbsp; | &nbsp; <b>Received:</b> ${amountHtml(total.received)} &nbsp; | &nbsp; <b>Pending:</b> ${amountHtml(total.value-total.received)}</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);w.document.close();
+}
+
+function openYearForm(yearId=null){
+ let t=data.tenants.find(x=>x.id===currentTenantId);if(!t)return;let y=yearId?data.years.find(x=>x.id===yearId):null;
+ let current=new Date().getFullYear(),selected=Number(y?.year||current),years=[];for(let yr=Math.max(2000,current-15);yr<=Math.min(2100,current+2);yr++)years.push(yr);if(!years.includes(selected))years.push(selected);years.sort((a,b)=>b-a);
+ $('entryYear').innerHTML=years.map(yr=>`<option value="${yr}">${yr}</option>`).join('');$('entryYear').value=selected;$('yearLandForms').innerHTML='';
+ t.lands.forEach(l=>{
+  let e=y?.entries?.find(x=>x.landId===l.id);
+  if(l.method==='fixed'){
+   let f=e?.fixed||{amount:0,received:0,month:'',mode:'Cash'};
+   $('yearLandForms').insertAdjacentHTML('beforeend',`<div class="box" data-year-land="${esc(l.id)}" data-method="fixed"><h3>${esc(l.name)} · ${l.acres} acres – Fixed yearly lease</h3><div class="grid"><div><label>Agreed yearly amount (₹)</label><input class="fixedAmount" type="number" min="0" step=".01" value="${f.amount||0}"></div><div><label>Amount received (₹)</label><input class="fixedReceived" type="number" min="0" step=".01" value="${f.received||0}"></div><div><label>Payment month</label><select class="fixedMonth">${monthOpts(f.month||'')}</select></div><div><label>Received via</label><select class="fixedMode"><option ${f.mode==='Cash'?'selected':''}>Cash</option><option ${f.mode==='PhonePe'?'selected':''}>PhonePe</option></select></div></div><div class="hint fixedSummary"></div></div>`);
+  }else{
+   let crops=e?.crops||[{grown:true,bagsPerAcre:0,bags:0,expectedMonth:'',price:null,received:0,receivedMonth:'',mode:'Cash'},{grown:true,bagsPerAcre:0,bags:0,expectedMonth:'',price:null,received:0,receivedMonth:'',mode:'Cash'}];
+   let markup=crops.map((c,i)=>`<div class="box cropEntry" data-crop-index="${i}"><h3>Crop ${i+1}</h3><label><input type="checkbox" class="cropGrown" ${c.grown!==false?'checked':''} style="width:auto"> Crop grown</label><div class="grid"><div><label>Bags you will receive per acre</label><input class="bagsPerAcre" type="number" min="0" step=".01" value="${c.bagsPerAcre||0}"></div><div><label>Expected receiving month</label><select class="expectedMonth">${monthOpts(c.expectedMonth||'')}</select></div></div><div class="hint">${c.bags||0} total bags recorded${Number(c.price)>0?' · Price already entered':''}</div></div>`).join('');
+   $('yearLandForms').insertAdjacentHTML('beforeend',`<div class="box" data-year-land="${esc(l.id)}" data-method="bags"><h3>${esc(l.name)} · ${l.acres} acres – Bags / crops</h3>${markup}</div>`);
+  }
+ });
+ $('yearForm').dataset.editId=y?.id||'';updateYearCalc();$('yearFormTitle').textContent=y?'Update '+y.year+' details':'Enter year details';setView('yearFormPanel');
+}
+function readYearEntries(){
+ let t=data.tenants.find(x=>x.id===currentTenantId),old=data.years.find(y=>y.id===$('yearForm').dataset.editId);
+ return [...$('yearLandForms').querySelectorAll('[data-year-land]')].map(box=>{
+  let landId=box.dataset.yearLand,land=landFor(t,landId),oldE=old?.entries?.find(e=>e.landId===landId);
+  if(box.dataset.method==='fixed')return {landId,fixed:{amount:Number(box.querySelector('.fixedAmount').value)||0,received:Number(box.querySelector('.fixedReceived').value)||0,month:box.querySelector('.fixedMonth').value,mode:box.querySelector('.fixedMode').value}};
+  let crops=[...box.querySelectorAll('.cropEntry')].map((cbox,i)=>{let oldC=oldE?.crops?.[i]||{},grown=cbox.querySelector('.cropGrown').checked,per=Number(cbox.querySelector('.bagsPerAcre').value)||0;return {grown,bagsPerAcre:grown?per:0,bags:grown?per*Number(land.acres):0,expectedMonth:grown?cbox.querySelector('.expectedMonth').value:'',price:grown&&Number(oldC.price)>0?Number(oldC.price):null,received:grown?Number(oldC.received)||0:0,receivedMonth:grown?oldC.receivedMonth||'':'',mode:oldC.mode||'Cash'}});
+  return {landId,crops};
+ });
+}
+function updateYearCalc(){
+ let entries=readYearEntries(),v=0,r=0;
+ entries.forEach(e=>{if(e.fixed){v+=Number(e.fixed.amount)||0;r+=Number(e.fixed.received)||0}else(e.crops||[]).forEach(c=>{v+=cropValue(c);r+=Number(c.received)||0})});
+ $('combinedValue').textContent=money(v);$('combinedBreakdown').textContent=`Money received ${amountHtml(r)} · Pending ${amountHtml(v-r)}. Crop values appear after you enter the bag price when the crop arrives.`;
+ document.querySelectorAll('.fixedSummary').forEach(el=>{let b=el.closest('[data-year-land]'),a=Number(b.querySelector('.fixedAmount').value)||0,r=Number(b.querySelector('.fixedReceived').value)||0;el.textContent=`Agreed ${amountHtml(a)} · Received ${amountHtml(r)} · Pending ${amountHtml(a-r)}`});
+}
+function openSettlement(yearId,landId,cropIndex){
+ let y=data.years.find(x=>x.id===yearId),e=y?.entries?.find(x=>x.landId===landId),c=e?.crops?.[cropIndex],t=data.tenants.find(x=>x.id===y?.tenantId),l=landFor(t,landId);if(!c)return;
+ settleTarget={yearId,landId,cropIndex};$('settleTitle').textContent=`${l.name} – Crop ${cropIndex+1} received`;
+ $('settleHint').textContent=`${c.bagsPerAcre} bags per acre × ${l.acres} acres = ${c.bags} total bags. Enter the selling price per bag.`;
+ $('settlePrice').value=Number(c.price)>0?c.price:'';$('settleValue').value=Number(c.price)>0?money(c.bags*c.price):'Enter price to calculate';
+ $('settleReceived').value=Number(c.price)>0?c.received:c.bags*0;$('settleReceived').dataset.touched='no';
+ $('settleMonth').innerHTML=monthOpts(c.receivedMonth||new Date().getMonth()+1);$('settleMode').value=c.mode||'Cash';$('settleModal').classList.add('show');
+}
+function updateSettleValue(){let y=data.years.find(x=>x.id===settleTarget?.yearId),c=y?.entries?.find(x=>x.landId===settleTarget.landId)?.crops?.[settleTarget.cropIndex],p=Number($('settlePrice').value),v=(Number(c?.bags)||0)*Math.max(0,p||0);$('settleValue').value=$('settlePrice').value?money(v):'Enter price to calculate';if($('settleReceived').dataset.touched!=='yes'&&$('settlePrice').value)$('settleReceived').value=v}
+function openFixedPayment(yearId,landId){
+ const y=data.years.find(x=>x.id===yearId),entry=y?.entries.find(x=>x.landId===landId),t=data.tenants.find(x=>x.id===y?.tenantId),land=landFor(t,landId);if(!entry?.fixed)return;
+ fixedTarget={yearId,landId};$('fixedTitle').textContent='Update '+(land?.name||'')+' payment';$('fixedHint').textContent='Year '+y.year+' · '+(land?.acres||'')+' acres';
+ $('fixedAmount').value=entry.fixed.amount??'';$('fixedReceived').value=entry.fixed.received??'';$('fixedMonth').innerHTML=monthOpts(entry.fixed.month);$('fixedMode').value=entry.fixed.mode||'Cash';$('fixedModal').classList.add('show');
+}
+$('saveFixed').onclick=()=>{if(!fixedTarget)return;const target={...fixedTarget};const y=data.years.find(x=>x.id===target.yearId),entry=y?.entries.find(x=>x.landId===target.landId);if(!entry?.fixed)return;const a=Number($('fixedAmount').value),r=Number($('fixedReceived').value),m=$('fixedMonth').value;if(!Number.isFinite(a)||!Number.isFinite(r)||a<0||r<0||r>a||!m){showFarmToast('Check the amounts and payment month');return}entry.fixed.amount=a;entry.fixed.received=r;entry.fixed.month=m;entry.fixed.mode=$('fixedMode').value;const t=data.tenants.find(x=>x.id===y.tenantId),land=landFor(t,target.landId);fixedTarget=null;$('fixedModal').classList.remove('show');persist();showFarmToast('Fixed lease payment saved');if(land?.type==='Palm oil')showPalmFruitCelebration()};
+$('cancelFixed').onclick=()=>{$('fixedModal').classList.remove('show');fixedTarget=null};
+$('fixedModal').addEventListener('click',e=>{if(e.target===$('fixedModal')){$('fixedModal').classList.remove('show');fixedTarget=null}});
+function showPalmFruitCelebration(){const layer=document.createElement('div');layer.className='fruit-celebration';layer.setAttribute('aria-hidden','true');for(let i=0;i<38;i++){const f=document.createElement('span');f.textContent=['🟠','🟢','🌴','🟠'][i%4];f.style.left=(Math.random()*100)+'%';f.style.animationDelay=(Math.random()*.65)+'s';f.style.fontSize=(15+Math.random()*17)+'px';layer.appendChild(f)}document.body.appendChild(layer);setTimeout(()=>layer.remove(),2600)}
+function showFarmToast(message){
+ const old=document.querySelector('.farm-toast');if(old)old.remove();
+ const toast=document.createElement('div');toast.className='farm-toast';toast.textContent=message;document.body.appendChild(toast);
+ requestAnimationFrame(()=>toast.classList.add('visible'));setTimeout(()=>{toast.classList.remove('visible');setTimeout(()=>toast.remove(),300)},3200);
+}
+
+function activateSwipeCard(track){
+ const cards=[...track.querySelectorAll(':scope > .cropbox')];
+ if(!cards.length)return;
+ const center=track.scrollLeft+track.clientWidth/2;
+ let best=null,dist=Infinity;
+ cards.forEach(card=>{const c=card.offsetLeft+card.offsetWidth/2;const d=Math.abs(c-center);if(d<dist){dist=d;best=card}});
+ cards.forEach(card=>card.classList.toggle('is-active',card===best));
+}
+function initSwipeCards(){
+ document.querySelectorAll('.year-swipe-track').forEach(track=>{
+  activateSwipeCard(track);
+  if(!track.dataset.deckReady){track.addEventListener('scroll',()=>requestAnimationFrame(()=>activateSwipeCard(track)),{passive:true});track.dataset.deckReady='1'}
+ });
+}
+
+
+const amountToggle=$('amountVisibilityToggle');
+if(amountToggle)amountToggle.addEventListener('click',()=>setAmountVisibility(!document.body.classList.contains('amount-hidden')));
+let amountHidden=false;try{amountHidden=localStorage.getItem('farmBook_amounts_hidden')==='1'}catch(e){}
+setAmountVisibility(amountHidden);
+
+function showFarmNatureCelebration(){
+ const layer=document.createElement('div');layer.className='grain-celebration';layer.setAttribute('aria-hidden','true');
+ const symbols=['🌾','🌾','🌱','🌿','🍃','🌴','🌾','🌱'];
+ for(let i=0;i<52;i++){
+  const item=document.createElement('span');item.textContent=symbols[i%symbols.length];
+  item.style.left=(Math.random()*100)+'%';
+  item.style.animationDelay=(Math.random()*.9)+'s';
+  item.style.fontSize=(18+Math.random()*19)+'px';
+  item.style.animationDuration=(2.2+Math.random()*1.1)+'s';
+  layer.appendChild(item);
+ }
+ document.body.appendChild(layer);setTimeout(()=>layer.remove(),3600);
+}
+function showGrainCelebration(){
+ const layer=document.createElement('div');layer.className='grain-celebration';layer.setAttribute('aria-hidden','true');
+ for(let i=0;i<48;i++){const grain=document.createElement('span');grain.textContent=['🌾','🌾','🌾','✦','•'][i%5];grain.style.left=(Math.random()*100)+'%';grain.style.animationDelay=(Math.random()*.8)+'s';grain.style.fontSize=(13+Math.random()*19)+'px';layer.appendChild(grain)}
+ document.body.appendChild(layer);setTimeout(()=>layer.remove(),2600);
+}
+function renderYearReview(y){let t=data.tenants.find(x=>x.id===y.tenantId),rows=y.entries.map(e=>{let l=landFor(t,e.landId);if(e.fixed)return `<div class="rowline"><span>${esc(l?.name)} fixed lease</span><strong>${amountHtml(e.fixed.amount)}</strong></div>`;return (e.crops||[]).map((c,i)=>`<div class="rowline"><span>${esc(l?.name)} – Crop ${i+1}: ${c.grown?`${c.bagsPerAcre} bags/acre, expected ${monthName(c.expectedMonth)}`:'No crop'}</span><strong>${Number(c.price)>0?money(cropValue(c)):'Price pending'}</strong></div>`).join('')}).join('');return rows}
+function showReview(){
+ let year=$('entryYear').value;if(!year)return;let t=data.tenants.find(x=>x.id===currentTenantId),id=$('yearForm').dataset.editId||'';
+ if(data.years.some(y=>y.tenantId===currentTenantId&&String(y.year)===String(year)&&y.id!==id)){alert('This tenant already has a record for '+year+'. Please edit that record.');return}
+ let entries=readYearEntries();for(let e of entries)if(e.fixed&&e.fixed.received>e.fixed.amount){alert('Amount received cannot exceed agreed yearly amount.');return}
+ pendingYear={id:id||uid(),tenantId:currentTenantId,year:String(year),entries};
+ let totals=yearTotals(pendingYear);$('confirmDetails').innerHTML=renderYearReview(pendingYear);$('confirmTotal').textContent=money(totals.value);$('confirmReceived').textContent=money(totals.received);$('confirmPending').textContent=money(totals.value-totals.received);$('confirmModal').classList.add('show');
+}
+$('showAddTenant').onclick=()=>openTenantForm();document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>setView('homeView'));
+$('addLandBtn').onclick=()=>addLandRow({type:'Other',name:'',method:'fixed'});
+$('landRows').addEventListener('change',e=>{if(e.target.classList.contains('landType')){let row=e.target.closest('[data-land-row]');row.querySelector('.otherNameWrap').classList.toggle('hidden',e.target.value!=='Other')}});
+$('landRows').addEventListener('click',e=>{if(e.target.classList.contains('removeLand')){let rows=$('landRows').querySelectorAll('[data-land-row]');if(rows.length<=1){alert('At least one land / crop type is required.');return}e.target.closest('[data-land-row]').remove()}});
+$('tenantForm').onsubmit=e=>{e.preventDefault();let lands=readLandRows();if(!lands.length||lands.some(l=>!l.acres||l.acres<=0)){alert('Please enter valid acres for every land type.');return}if(lands.some(l=>l.type==='Other'&&l.name==='Other')){alert('Please enter the crop / land name for every Other selection.');return}
+ let t={id:editingTenantId||uid(),name:$('tName').value.trim(),land:$('tLand').value.trim(),village:$('tVillage').value.trim(),state:$('tState').value.trim(),district:$('tDistrict').value.trim(),survey:$('tSurvey').value.trim(),lands};
+ if(editingTenantId){let idx=data.tenants.findIndex(x=>x.id===editingTenantId),old=data.tenants[idx];if(old){let removed=old.lands.filter(l=>!lands.some(n=>n.id===l.id));if(removed.length&&data.years.some(y=>y.tenantId===old.id&&y.entries.some(en=>removed.some(l=>l.id===en.landId)))){if(!confirm('Some removed land types have saved yearly records. Those records will remain in history but will no longer appear in new year entries. Continue?'))return}data.tenants[idx]=t}}
+ else data.tenants.push(t);
+ persist();
+ setView('homeView');
+ showFarmToast(editingTenantId?'Tenant details updated successfully':'Tenant details added successfully');
+ showFarmNatureCelebration();
+ editingTenantId=null;
+};
+$('tenantList').onclick=e=>{let b=e.target.closest('[data-tenant]');if(!b)return;currentTenantId=b.dataset.tenant;renderTenant();setView('tenantView')};
+$('yearHistory').onclick=e=>{let b=e.target.closest('[data-history-pdf-tenant]');if(!b)return;currentTenantId=b.dataset.historyPdfTenant;$('reportTenant').value=currentTenantId;setupTenantPdf();$('tenantPdfScope').value='single';updateTenantPdfFields();$('tenantPdfYear').value=b.dataset.historyPdfYear;downloadTenantPdf()};
+$('reportTenant').onchange=()=>{currentTenantId=$('reportTenant').value;setupTenantPdf()};
+$('tenantPdfScope').onchange=updateTenantPdfFields;$('tenantPdfBtn').onclick=()=>{currentTenantId=$('reportTenant').value;downloadTenantPdf()};
+$('addYearBtn').onclick=()=>openYearForm();$('editTenantBtn').onclick=()=>openTenantForm(currentTenantId);
+$('tenantYears').onclick=e=>{
+ let settle=e.target.closest('[data-settle]');if(settle)return openSettlement(settle.dataset.settle,settle.dataset.landId,Number(settle.dataset.crop));
+ let fixed=e.target.closest('[data-edit-fixed]');if(fixed){openFixedPayment(fixed.dataset.editFixed,fixed.dataset.landId);return}
+ let edit=e.target.closest('[data-edit-year]');if(edit)return openYearForm(edit.dataset.editYear);
+ let del=e.target.closest('[data-delete-year]');if(del&&confirm('Delete this year record?')){data.years=data.years.filter(y=>y.id!==del.dataset.deleteYear);persist()}
+};
+$('yearForm').addEventListener('input',updateYearCalc);$('yearForm').addEventListener('change',updateYearCalc);$('yearForm').onsubmit=e=>{e.preventDefault();showReview()};
+$('cancelYear').onclick=$('cancelYear2').onclick=()=>{renderTenant();setView('tenantView')};
+$('closeConfirm').onclick=()=>$('confirmModal').classList.remove('show');
+$('confirmSave').onclick=()=>{if(!pendingYear)return;let i=data.years.findIndex(y=>y.id===pendingYear.id);if(i>=0)data.years[i]=pendingYear;else data.years.push(pendingYear);pendingYear=null;$('confirmModal').classList.remove('show');persist();setView('tenantView');showFarmToast('Year details saved successfully')};
+$('settlePrice').addEventListener('input',updateSettleValue);$('settleReceived').addEventListener('input',()=>$('settleReceived').dataset.touched='yes');
+$('saveSettlement').onclick=()=>{if(!settleTarget)return;let y=data.years.find(x=>x.id===settleTarget.yearId),c=y?.entries?.find(x=>x.landId===settleTarget.landId)?.crops?.[settleTarget.cropIndex],p=Number($('settlePrice').value),r=Number($('settleReceived').value),month=$('settleMonth').value;if(!c||p<=0||r<0||r>c.bags*p||!month){alert('Please enter a valid price, amount received and payment month.');return}c.price=p;c.received=r;c.receivedMonth=month;c.mode=$('settleMode').value;$('settleModal').classList.remove('show');settleTarget=null;persist();if(c.grown&&c.price>0)showGrainCelebration();showFarmToast('Harvest payment saved · '+money(c.bags*p-r)+' pending')};
+$('cancelSettlement').onclick=()=>$('settleModal').classList.remove('show');
+$('pdfBtn').onclick=()=>window.print();$('exportBtn').onclick=()=>{let b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sandeep-farmbook-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.tenants)||!Array.isArray(d.years))throw Error();if(!confirm('Restore backup? This replaces current records.'))return;data=d;persist();setView('homeView')}catch(err){alert('Invalid backup file.')}e.target.value=''};
+normalize();renderHome();
+const thisMonth=new Date().getMonth()+1;
+const due=[];
+data.years.forEach(y=>(y.entries||[]).forEach(e=>(e.crops||[]).forEach((c,i)=>{if(c.grown&&c.expectedMonth==thisMonth&&!(Number(c.price)>0))due.push({y,e,c,i})})));
+if(due.length){const d=due[0],t=data.tenants.find(x=>x.id===d.y.tenantId),l=landFor(t,d.e.landId);setTimeout(()=>{if(confirm(`${due.length} crop record(s) are expected this month. Enter price and payment for ${t?.name||'tenant'} – ${l?.name||'land'}, Crop ${d.i+1}?`)){currentTenantId=d.y.tenantId;renderTenant();setView('tenantView');openSettlement(d.y.id,d.e.landId,d.i)}},400)}
+</script></body></html>
