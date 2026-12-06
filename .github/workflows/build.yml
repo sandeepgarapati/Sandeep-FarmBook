@@ -1,0 +1,61 @@
+name: Build Sandeep FarmBook APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          mkdir -p project
+          unzip -q Sandeep_FarmBook_Android_Project_v3.zip -d project
+          echo "Project files:"
+          find project -maxdepth 5 -type f \( -name settings.gradle -o -name settings.gradle.kts \)
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        shell: bash
+        run: |
+          PROJECT_DIR="$(dirname "$(find project -name settings.gradle -o -name settings.gradle.kts | head -n 1)")"
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            echo "Could not find Android Gradle project (settings.gradle)."
+            exit 1
+          fi
+          echo "Building project at: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug
+          APK_PATH="$(find "$PROJECT_DIR" -path '*/build/outputs/apk/debug/*.apk' -type f | head -n 1)"
+          if [ -z "$APK_PATH" ]; then
+            echo "APK was not produced."
+            exit 1
+          fi
+          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sandeep-FarmBook-APK
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
